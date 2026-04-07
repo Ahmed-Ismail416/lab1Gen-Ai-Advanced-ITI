@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChatWithFiles UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-top: #f8fbff;
+        --bg-bottom: #eef8f5;
+        --ink: #0c1b2a;
+        --muted: #4f6378;
+        --primary: #0e7c86;
+        --primary-strong: #07565d;
+        --accent: #f4a259;
+        --card: #ffffffcc;
+        --border: #dbe6ef;
+        --ok: #1f9d57;
+        --danger: #b83b5e;
+        --shadow: 0 20px 50px rgba(11, 30, 46, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Sora", sans-serif;
+        color: var(--ink);
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 8% 10%, #d7f2f6 0, transparent 35%),
+          radial-gradient(circle at 90% 5%, #ffe8cf 0, transparent 35%),
+          linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      }
+
+      .frame {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px 18px 44px;
+      }
+
+      .hero {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        margin-bottom: 20px;
+        background: linear-gradient(
+          140deg,
+          #ffffffd9,
+          #f6fbffdd 50%,
+          #effdf9dd
+        );
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        animation: rise 0.6s ease both;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        right: -35px;
+        top: -45px;
+        background: conic-gradient(from 40deg, #4ab7c4, #f4a259, #4ab7c4);
+        opacity: 0.2;
+        border-radius: 999px;
+        filter: blur(2px);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: #e1f6f8;
+        border: 1px solid #c4e8ed;
+        color: var(--primary-strong);
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 12px 0 8px;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.1;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 72ch;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        backdrop-filter: blur(4px);
+        animation: rise 0.6s ease both;
+      }
+
+      .card:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+
+      .card:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 20px;
+      }
+
+      .hint {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .upload-zone {
+        border: 2px dashed #b4ccda;
+        border-radius: 16px;
+        padding: 14px;
+        background: #f9fcff;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-family: "Sora", sans-serif;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          opacity 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(120deg, var(--primary), #27a0a8);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(14, 124, 134, 0.25);
+      }
+
+      .btn-alt {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .status {
+        margin-top: 14px;
+        min-height: 24px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .status.ok {
+        color: var(--ok);
+      }
+
+      .status.err {
+        color: var(--danger);
+      }
+
+      .mono {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        background: #f5f9fc;
+        border: 1px solid #dbe7f0;
+        border-radius: 14px;
+        padding: 12px;
+        white-space: pre-wrap;
+        margin-top: 10px;
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--primary-strong);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      textarea,
+      input[type="number"],
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid #bfd3df;
+        border-radius: 12px;
+        padding: 11px 12px;
+        font: inherit;
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .answer {
+        margin-top: 14px;
+        border: 1px solid #d8e9ef;
+        border-left: 5px solid var(--accent);
+        border-radius: 14px;
+        background: #fff;
+        padding: 14px;
+        line-height: 1.6;
+        min-height: 56px;
+      }
+
+      .sources {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+      }
+
+      .sources li {
+        background: #fbfdff;
+        border: 1px solid #d9e7ef;
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .sources-title {
+        margin: 14px 0 8px;
+        font-weight: 700;
+        color: var(--primary-strong);
+      }
+
+      .divider {
+        height: 1px;
+        border: none;
+        background: #dbe7ef;
+        margin: 18px 0;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          padding: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <section class="hero">
+        <span class="badge">RAG Playground</span>
+        <h1>Chat With Files + SQL Data</h1>
+        <p>
+          Upload files or index rows directly from SQL Server, then ask grounded
+          questions with cited context.
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>1) Upload & Index</h2>
+          <p class="hint">
+            Send one or multiple files. The backend will extract text, chunk it,
+            embed it, then index it.
+          </p>
+
+          <form id="uploadForm">
+            <div class="upload-zone">
+              <input
+                id="fileInput"
+                name="files"
+                type="file"
+                multiple
+                accept=".pdf,.docx,.txt"
+              />
+            </div>
+            <div class="actions">
+              <button id="uploadBtn" type="submit" class="btn-primary">
+                Upload Files
+              </button>
+              <button id="clearBtn" type="button" class="btn-alt">
+                Clear Result
+              </button>
+            </div>
+          </form>
+
+          <div id="uploadStatus" class="status" aria-live="polite"></div>
+          <div id="uploadResult" class="mono" style="display: none"></div>
+        </article>
+
+        <article class="card">
+          <h2>2) Index SQL Data</h2>
+          <p class="hint">
+            Pull rows from SQL Server, combine selected columns, and index them
+            into the same vector memory used by chat.
+          </p>
+
+          <form id="dbForm">
+            <div class="field">
+              <label for="tableName">Table Name</label>
+              <input id="tableName" type="text" placeholder="dbo.Employees" />
+            </div>
+            <div class="field">
+              <label for="columns">Columns (comma separated)</label>
+              <input
+                id="columns"
+                type="text"
+                placeholder="Name, Department, Skills"
+              />
+            </div>
+            <div class="field">
+              <label for="dbRows">Max Rows</label>
+              <input id="dbRows" type="number" min="1" max="5000" value="200" />
+            </div>
+            <div class="field">
+              <label for="sourceName">Source Name (optional)</label>
+              <input id="sourceName" type="text" placeholder="iti-employees" />
+            </div>
+            <div class="actions">
+              <button id="dbBtn" type="submit" class="btn-primary">
+                Index SQL Data
+              </button>
+            </div>
+          </form>
+
+          <div id="dbStatus" class="status" aria-live="polite"></div>
+          <div id="dbResult" class="mono" style="display: none"></div>
+
+          <hr class="divider" />
+
+          <h2 style="margin-top: 0">2.1) Index Entire Database</h2>
+          <p class="hint">
+            Send only the database name. The backend will scan all user tables
+            and index all rows for chat.
+          </p>
+
+          <form id="dbFullForm">
+            <div class="field">
+              <label for="fullDatabaseName">Database Name</label>
+              <input id="fullDatabaseName" type="text" placeholder="ITI" />
+            </div>
+            <div class="actions">
+              <button id="dbFullBtn" type="submit" class="btn-primary">
+                Index Full Database
+              </button>
+            </div>
+          </form>
+
+          <div id="dbFullStatus" class="status" aria-live="polite"></div>
+          <div id="dbFullResult" class="mono" style="display: none"></div>
+        </article>
+
+        <article class="card">
+          <h2>3) Ask Questions</h2>
+          <p class="hint">
+            The answer is generated only from retrieved context. If not found,
+            it should say it does not know.
+          </p>
+
+          <form id="chatForm">
+            <div class="field">
+              <label for="question">Question</label>
+              <textarea
+                id="question"
+                placeholder="What does the document say about RAG?"
+              ></textarea>
+            </div>
+            <div class="field">
+              <label for="topK">Top K Chunks</label>
+              <input id="topK" type="number" min="1" max="10" value="3" />
+            </div>
+            <div class="actions">
+              <button id="chatBtn" type="submit" class="btn-primary">
+                Ask
+              </button>
+            </div>
+          </form>
+
+          <div id="chatStatus" class="status" aria-live="polite"></div>
+          <div id="answer" class="answer">Answer will appear here.</div>
+          <div class="sources-title">Sources</div>
+          <ul id="sources" class="sources"></ul>
+        </article>
+      </section>
+    </div>
+
+    <script>
+      const uploadForm = document.getElementById("uploadForm");
+      const dbForm = document.getElementById("dbForm");
+      const chatForm = document.getElementById("chatForm");
+      const fileInput = document.getElementById("fileInput");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const uploadResult = document.getElementById("uploadResult");
+      const tableNameInput = document.getElementById("tableName");
+      const columnsInput = document.getElementById("columns");
+      const dbRowsInput = document.getElementById("dbRows");
+      const sourceNameInput = document.getElementById("sourceName");
+      const dbBtn = document.getElementById("dbBtn");
+      const dbStatus = document.getElementById("dbStatus");
+      const dbResult = document.getElementById("dbResult");
+      const dbFullForm = document.getElementById("dbFullForm");
+      const fullDatabaseNameInput = document.getElementById("fullDatabaseName");
+      const dbFullBtn = document.getElementById("dbFullBtn");
+      const dbFullStatus = document.getElementById("dbFullStatus");
+      const dbFullResult = document.getElementById("dbFullResult");
+      const chatBtn = document.getElementById("chatBtn");
+      const questionInput = document.getElementById("question");
+      const topKInput = document.getElementById("topK");
+      const chatStatus = document.getElementById("chatStatus");
+      const answer = document.getElementById("answer");
+      const sources = document.getElementById("sources");
+
+      function setStatus(element, text, type) {
+        element.textContent = text;
+        element.classList.remove("ok", "err");
+        if (type) {
+          element.classList.add(type);
+        }
+      }
+
+      uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const files = fileInput.files;
+        if (!files || files.length === 0) {
+          setStatus(uploadStatus, "Choose at least one file.", "err");
+          return;
+        }
+
+        const formData = new FormData();
+        for (const file of files) {
+          formData.append("files", file);
+        }
+
+        uploadBtn.disabled = true;
+        setStatus(uploadStatus, "Uploading and indexing...", null);
+
+        try {
+          const response = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              payload?.title || payload?.message || "Upload failed.",
+            );
+          }
+
+          uploadResult.style.display = "block";
+          uploadResult.textContent = JSON.stringify(payload, null, 2);
+          setStatus(uploadStatus, "Upload complete.", "ok");
+        } catch (error) {
+          setStatus(
+            uploadStatus,
+            error.message || "Unexpected error during upload.",
+            "err",
+          );
+        } finally {
+          uploadBtn.disabled = false;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        fileInput.value = "";
+        uploadResult.style.display = "none";
+        uploadResult.textContent = "";
+        setStatus(uploadStatus, "", null);
+      });
+
+      dbForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const tableName = tableNameInput.value.trim();
+        const columns = columnsInput.value
+          .split(",")
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0);
+        const maxRows = Number(dbRowsInput.value) || 200;
+        const sourceName = sourceNameInput.value.trim();
+
+        if (!tableName) {
+          setStatus(dbStatus, "Table name is required.", "err");
+          return;
+        }
+
+        if (columns.length === 0) {
+          setStatus(dbStatus, "Add at least one column.", "err");
+          return;
+        }
+
+        dbBtn.disabled = true;
+        setStatus(dbStatus, "Reading SQL rows and indexing...", null);
+
+        try {
+          const response = await fetch("/api/upload/database", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              tableName,
+              columns,
+              maxRows: Math.min(5000, Math.max(1, maxRows)),
+              sourceName,
+            }),
+          });
+
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              payload?.title || payload?.message || "SQL indexing failed.",
+            );
+          }
+
+          dbResult.style.display = "block";
+          dbResult.textContent = JSON.stringify(payload, null, 2);
+          setStatus(dbStatus, "SQL data indexed successfully.", "ok");
+        } catch (error) {
+          setStatus(
+            dbStatus,
+            error.message || "Unexpected error during SQL indexing.",
+            "err",
+          );
+        } finally {
+          dbBtn.disabled = false;
+        }
+      });
+
+      dbFullForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const databaseName = fullDatabaseNameInput.value.trim();
+        if (!databaseName) {
+          setStatus(dbFullStatus, "Database name is required.", "err");
+          return;
+        }
+
+        dbFullBtn.disabled = true;
+        setStatus(
+          dbFullStatus,
+          "Reading all tables and indexing full database...",
+          null,
+        );
+
+        try {
+          const response = await fetch("/api/upload/database/full", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              databaseName,
+            }),
+          });
+
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              payload?.title ||
+                payload?.message ||
+                "Full database indexing failed.",
+            );
+          }
+
+          dbFullResult.style.display = "block";
+          dbFullResult.textContent = JSON.stringify(payload, null, 2);
+          setStatus(dbFullStatus, "Full database indexed successfully.", "ok");
+        } catch (error) {
+          setStatus(
+            dbFullStatus,
+            error.message || "Unexpected error during full database indexing.",
+            "err",
+          );
+        } finally {
+          dbFullBtn.disabled = false;
+        }
+      });
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const question = questionInput.value.trim();
+        const topK = Number(topKInput.value) || 3;
+
+        if (!question) {
+          setStatus(chatStatus, "Please enter a question.", "err");
+          return;
+        }
+
+        chatBtn.disabled = true;
+        setStatus(chatStatus, "Generating answer...", null);
+        answer.textContent = "...";
+        sources.innerHTML = "";
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              question,
+              topK: Math.min(10, Math.max(1, topK)),
+            }),
+          });
+
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              payload?.title || payload?.message || "Chat request failed.",
+            );
+          }
+
+          answer.textContent = payload.answer || "No answer returned.";
+
+          const sourceItems = Array.isArray(payload.sources)
+            ? payload.sources
+            : [];
+          if (sourceItems.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "No sources returned.";
+            sources.appendChild(li);
+          } else {
+            sourceItems.forEach((text) => {
+              const li = document.createElement("li");
+              li.textContent = text;
+              sources.appendChild(li);
+            });
+          }
+
+          setStatus(chatStatus, "Answer generated.", "ok");
+        } catch (error) {
+          setStatus(
+            chatStatus,
+            error.message || "Unexpected error during chat.",
+            "err",
+          );
+          answer.textContent = "Error while generating answer.";
+        } finally {
+          chatBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

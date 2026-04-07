@@ -1,0 +1,14 @@
+Retrieval-Augmented Generation (RAG) combines information retrieval with language generation.
+
+Key steps:
+1. Ingestion: load documents.
+2. Chunking: split large text into smaller pieces.
+3. Embedding: convert each chunk into vectors.
+4. Indexing: store vectors in a vector database.
+5. Retrieval: find top-k relevant chunks for a user question.
+6. Generation: provide the retrieved chunks to an LLM to produce grounded answers.
+
+Benefits:
+- Reduces hallucination
+- Uses private domain data
+- Produces explainable answers with citations
